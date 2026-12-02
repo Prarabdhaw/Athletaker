@@ -1,320 +1,160 @@
+
+<?php
+include 'dbconnect.php';
+
+function displayPlayerValue($value) {
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+
+$positions = [
+    'Goalkeeper' => [
+        'icon' => '🧤',
+        'columns' => ['Id', 'Name', 'Age', 'Jersey', 'Matches', 'Cleansheets', 'Contract']
+    ],
+    'Defender' => [
+        'icon' => '🛡️',
+        'columns' => ['Id', 'Name', 'Age', 'Jersey', 'Matches', 'Goals', 'Assists', 'Cleansheets', 'Contract']
+    ],
+    'Midfielder' => [
+        'icon' => '⚙️',
+        'columns' => ['Id', 'Name', 'Age', 'Jersey', 'Matches', 'Goals', 'Assists', 'Contract']
+    ],
+    'Attacker' => [
+        'icon' => '🎯',
+        'columns' => ['Id', 'Name', 'Age', 'Jersey', 'Matches', 'Goals', 'Assists', 'Contract']
+    ]
+];
+
+$players = [];
+
+foreach ($positions as $position => $details) {
+    $sql = "SELECT * FROM playerdetails WHERE Position = ?";
+    $stmt = mysqli_prepare($conn, $sql);
+
+    mysqli_stmt_bind_param($stmt, "s", $position);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $players[$position] = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+    mysqli_stmt_close($stmt);
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Player Details</title>
-  <style>
-    h2{
-      font-size:30px;
-      text-align:center;
-      font-family: 'Bebas Neue', sans-serif;
-    }
-   body{
-    margin-top: 100px;
-   }
-  header h1{
-    font-size: 40px;
-    align-content: center;
-    text-align: center;
-    margin-top: 30px;
-    font-family:'Bebas Neue', sans-serif;
-    color: #000000;
-  }
-  header p{
-    font-size: 20px;
-    align-content: center;
-    text-align: center;
-    font-family: cursive;
-  }
-  .table-container{
-      margin-top:100px;
-  }
-  table {
-    width: 50%;
-    border-collapse: collapse;
-    margin: 0 auto;
-  }
-  .thead{
-    background-color:#DA291C;
-    color:white;
-    margin:80%;
-  }
-  .tdetails{
-    text-align:center;
-  }
-  nav{
-      background-color: #DA291C;
-      display: flex;
-      justify-content: center;
-      padding: 10px;
-      gap: 70px;
-      font-size: large;
-      margin-top:0;
-      position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    z-index: 1000;
-}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Squad | Athletaker</title>
 
-nav a{
-      color: white;
-      text-decoration: none;
-      margin: 0 15px;
-      font-weight: bold;
-}
-
-
-nav a:hover{
-    transform: scale(1.3);
-}
-
-nav .dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-nav .dropdownbtn {
-  color: rgb(255, 255, 255);
-  text-decoration: none;
-  font-size: bold;
-  cursor: pointer;
-  display: inline-block;
-}
-
-
-nav .dropdowncontent {
-  display: none;
-  position: absolute;
-  background-color: #DA291C;
-  border-radius: 5px;
-}
-
-
-nav .dropdowncontent a {
-  color: rgb(255, 255, 255);
-  padding: 10px 15px;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-}
-
-
-nav .dropdowncontent a:hover {
-      text-decoration: none;
-}
-
-
-nav .dropdown:hover .dropdowncontent {
-  display: block;
-}
-footer {
-      background-color: black;
-      color: white;
-      text-align: center;
-      padding: 10px;
-      position: fixed;
-      bottom: 0;
-      left: 0; 
-      right: 0;
-      width: 100%;
-}
-  </style>
+    <link rel="stylesheet" href="/Athletaker/assets/css/style.css?v=5">
 </head>
+
 <body>
-    <nav>
-    <a href="Home.html">Home</a>
-    <a href="Playerdetails.php">Players</a>
-    <div class="dropdown">
-      <a href="#" class="dropdownbtn">Team</a>
-      <div class="dropdowncontent">
-        <a href="thisseason.php">This Season</a>
-        <a href="Historicalachievement.html">Historical Achievements</a>
-      </div>
 
+<nav class="navbar">
+    <a href="Home.html" class="brand">ATHLE<span>TAKER</span></a>
+
+    <ul class="nav-links">
+        <li><a href="Home.html">Home</a></li>
+        <li><a href="Playerdetails.php" class="active">Players</a></li>
+        <li><a href="thisseason.php">Fixtures</a></li>
+        <li><a href="playercomparision.php">Compare</a></li>
+        <li><a href="Historicalachievement.html">History</a></li>
+        <li><a href="About.html">About</a></li>
+    </ul>
+</nav>
+
+<header class="players-hero">
+    <div class="players-hero-content">
+        <span class="hero-label">THE RED DEVILS</span>
+        <h1>MEET THE <span>SQUAD.</span></h1>
+        <p>
+            Explore the players representing Manchester United.
+            Discover their positions, appearances and performance statistics.
+        </p>
     </div>
-    <a href="About.html">About</a>
-    <a href="Contact.html">Contact</a>
-  </nav>
-  <header>
-      <h1>Player Details</h1>
-      <p>Where Champions Are Tracked</p>
-  </header>
-  <div class="table-container">
-    <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            
-            <th>Clean Sheets</th>
-            <th>Contract</th>
-          
-        </tr>
-        <h2>🧤Goalkeepers</h2>
-        <?php
-          include 'dbconnect.php';
+</header>
 
-          $sql="select * from playerdetails where position='Goalkeeper'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+<main class="players-main">
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+    <div class="squad-intro">
+        <div>
+            <span class="hero-label">MANCHESTER UNITED</span>
+            <h2>First Team Squad</h2>
+            <p>Player profiles and season statistics.</p>
+        </div>
+    </div>
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Cleansheets']?></td>
-            <td><?php echo $row['Contract']?></td>
+    <?php foreach ($positions as $position => $details): ?>
 
-          </tr>
-          <?php
-          }
-        }
-        ?>
-    </table>
-    <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            <th>Goals</th>
-            <th>Assists</th>
-            <th>Clean Sheets</th>
-            <th>Contract</th>
-          
-        </tr>
-        <h2>🛡️Defenders</h2>
-        <?php
-          include 'dbconnect.php';
+        <section class="player-section">
 
-          $sql="select * from playerdetails where position='Defender'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+            <div class="player-section-heading">
+                <h2>
+                    <span><?php echo $details['icon']; ?></span>
+                    <?php echo displayPlayerValue($position); ?>s
+                </h2>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+                <span class="player-count">
+                    <?php echo count($players[$position]); ?> Players
+                </span>
+            </div>
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Goals']?></td>
-            <td><?php echo $row['Assists']?></td>
-            <td><?php echo $row['Cleansheets']?></td>
-            <td><?php echo $row['Contract']?></td>
-          </tr>
-          <?php
-          }
-        }
-        ?>
-        <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            <th>Goals</th>
-            <th>Assists</th>
+            <div class="player-table-container">
 
-            <th>Contract</th>
+                <?php if (!empty($players[$position])): ?>
 
-        </tr>
-        <h2>🪄Midfielders</h2>
-        <?php
-          include 'dbconnect.php';
+                    <table class="player-table">
+                        <thead>
+                            <tr>
+                                <?php foreach ($details['columns'] as $column): ?>
+                                    <th>
+                                        <?php
+                                        $labels = [
+                                            'Cleansheets' => 'Clean Sheets'
+                                        ];
+                                        echo $labels[$column] ?? $column;
+                                        ?>
+                                    </th>
+                                <?php endforeach; ?>
+                            </tr>
+                        </thead>
 
-          $sql="select * from playerdetails where position='Midfielder'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+                        <tbody>
+                            <?php foreach ($players[$position] as $player): ?>
+                                <tr>
+                                    <?php foreach ($details['columns'] as $column): ?>
+                                        <td>
+                                            <?php echo displayPlayerValue($player[$column] ?? 'N/A'); ?>
+                                        </td>
+                                    <?php endforeach; ?>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+                <?php else: ?>
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Goals']?></td>
-            <td><?php echo $row['Assists']?></td>
-            <td><?php echo $row['Contract']?></td>
+                    <div class="no-players">
+                        <h3>No players available</h3>
+                        <p>Player information for this position has not been added yet.</p>
+                    </div>
 
-          </tr>
-          <?php
-          }
-        }
-        ?>
-    </table>
-    <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            <th>Goals</th>
-            <th>Assists</th>
+                <?php endif; ?>
 
-            <th>Contract</th>
+            </div>
 
-        </tr>
-        <h2>🎯Attackers</h2>
-        <?php
-          include 'dbconnect.php';
+        </section>
 
-          $sql="select * from playerdetails where position='Attacker'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+    <?php endforeach; ?>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+</main>
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Goals']?></td>
-            <td><?php echo $row['Assists']?></td>
-            
-            <td><?php echo $row['Contract']?></td>
-          </tr>
-          <?php
-          }
-        }
-        ?>
-    </table>
-    <br><br><br>
-  </div>
-  <footer>
-    &copy; 2025 Athletaker
-  </footer>
+<footer class="footer">
+    <p>&copy; 2026 Athletaker. Built for the fans.</p>
+</footer>
+
 </body>
 </html>

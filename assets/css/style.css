@@ -545,3 +545,168 @@ a {
     }
 }
 
+
+/* =================================
+   PLAYER DETAILS PAGE
+================================= */
+
+.players-hero {
+    padding: 75px 7%;
+    background:
+        linear-gradient(90deg, #101014, rgba(16,16,20,.82)),
+        linear-gradient(135deg, #4c100d, #17171d);
+    border-bottom: 1px solid var(--border);
+}
+
+.players-hero-content {
+    max-width: 750px;
+}
+
+.players-hero h1 {
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin: 15px 0;
+}
+
+.players-hero h1 span {
+    color: var(--red);
+}
+
+.players-hero p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 580px;
+    line-height: 1.7;
+}
+
+.players-main {
+    padding: 55px 7%;
+}
+
+.squad-intro {
+    margin-bottom: 45px;
+}
+
+.squad-intro h2 {
+    font-size: 30px;
+    margin: 10px 0;
+}
+
+.squad-intro p {
+    color: var(--muted);
+}
+
+.player-section {
+    margin-bottom: 55px;
+}
+
+.player-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 15px;
+}
+
+.player-section-heading h2 {
+    font-size: 25px;
+    margin: 0;
+}
+
+.player-count {
+    color: var(--muted);
+    background: var(--surface-light);
+    padding: 7px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.player-table-container {
+    width: 100%;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.player-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+.player-table thead {
+    background: var(--red-dark);
+}
+
+.player-table th {
+    color: white;
+    text-align: left;
+    padding: 17px 18px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    white-space: nowrap;
+}
+
+.player-table td {
+    padding: 16px 18px;
+    color: var(--text);
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.player-table tbody tr {
+    transition: background .2s ease;
+}
+
+.player-table tbody tr:nth-child(even) {
+    background: rgba(255,255,255,.025);
+}
+
+.player-table tbody tr:hover {
+    background: rgba(218,41,28,.12);
+}
+
+.player-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.player-table td:nth-child(2) {
+    font-weight: 700;
+}
+
+.no-players {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.no-players h3 {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+.no-players p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+@media(max-width: 600px) {
+    .players-hero {
+        padding: 55px 6%;
+    }
+
+    .players-main {
+        padding: 40px 5%;
+    }
+
+    .player-section-heading h2 {
+        font-size: 20px;
+    }
+}
+
