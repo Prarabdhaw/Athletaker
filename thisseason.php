@@ -1,258 +1,257 @@
+
+<?php
+include 'dbconnect.php';
+
+// Fetch upcoming fixtures
+$fixtureSql = "SELECT * FROM fixtures ORDER BY Matchdate ASC";
+$fixtureResult = mysqli_query($conn, $fixtureSql);
+
+// Fetch previous results
+$resultSql = "SELECT * FROM results ORDER BY Matchdate DESC";
+$resultsResult = mysqli_query($conn, $resultSql);
+
+// Safely display database values
+function displayValue($value) {
+    return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
+}
+?>
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <title>Man Utd Fixtures & Results</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f7f7f7;
-      margin: 0;
-      padding: 0;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    header {
-      background-color: #DA291C;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
+    <title>Fixtures & Results | Athletaker</title>
 
-    .section {
-      margin: 40px 20px;
-    }
-
-    .section h2 {
-      color: #DA291C;
-      text-align: center;
-    }
-
-    .card-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 20px;
-      margin-top: 20px;
-    }
-
-    .fixture-card {
-      width: 280px;
-      background-color: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      border-left: 6px solid #DA291C;
-      padding: 15px;
-      position: relative;
-    }
-
-    .fixture-card .competition {
-      text-align: center;
-      font-weight: bold;
-      color: #DA291C;
-      font-size: 16px;
-    }
-
-    .fixture-card .gameweek {
-      text-align: center;
-      font-size: 14px;
-      color: #555;
-      margin: 5px 0;
-    }
-
-    .fixture-card .venue {
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 10px;
-    }
-    .fixture-card .date {
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 10px;
-    }
-    .fixture-card .time{
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 10px;
-    }
-
-    .teams {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 15px;
-      font-size: 16px;
-      font-weight: bold;
-    }
-
-
-    .home-team {
-      text-align: left;
-      color: #000;
-    }
-
-    .away-team {
-      text-align: right;
-      color: #000;
-    }
-
-    
-    nav{
-      background-color: #DA291C;
-      display: flex;
-      justify-content: center;
-      padding: 10px;
-      gap: 70px;
-      font-size: large;
-}
-
-nav a{
-      color: white;
-      text-decoration: none;
-      margin: 0 15px;
-      font-weight: bold;
-}
-
-
-nav a:hover{
-    transform: scale(1.3);
-}
-
-nav .dropdown {
-  position: relative;
-  display: inline-block;
-}
-
-nav .dropdownbtn {
-  color: rgb(255, 255, 255);
-  text-decoration: none;
-  font-size: bold;
-  cursor: pointer;
-  display: inline-block;
-}
-
-
-nav .dropdowncontent {
-  display: none;
-  position: absolute;
-  background-color: #DA291C;
-  border-radius: 5px;
-}
-
-
-nav .dropdowncontent a {
-  color: rgb(255, 255, 255);
-  padding: 10px 15px;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-}
-
-
-nav .dropdowncontent a:hover {
-      text-decoration: none;
-}
-
-
-nav .dropdown:hover .dropdowncontent {
-  display: block;
-}
-footer {
-      background-color: black;
-      color: white;
-      text-align: center;
-      padding: 10px;
-      position: fixed;
-      bottom: 0;
-      left: 0; 
-      right: 0;
-      width: 100%;
-}
-  </style>
+    <link rel="stylesheet" href="/Athletaker/assets/css/style.css?v=4">
 </head>
+
 <body>
-  <nav>
-    <a href="Home.html">Home</a>
-    <a href="Playerdetails.php">Players</a>
-    <div class="dropdown">
-      <a href="#" class="dropdownbtn">Team</a>
-      <div class="dropdowncontent">
-        <a href="thisseason.php">This Season</a>
-        <a href="Historicalachievement.html">Historical Achievements</a>
-      </div>
 
-    </div>
-    <a href="About.html">About</a>
-    <a href="Contact.html">Contact</a>
-  </nav>
-  
-  <!-- Upcoming Fixtures -->
-  <div class="section">
-    <h2>📅 Upcoming Fixtures</h2>
-    <div class="card-container">
-      <?php
-          include 'dbconnect.php';
+    <!-- NAVIGATION -->
+    <nav class="navbar">
 
-          $sql="select * from fixtures";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+        <a href="Home.html" class="brand">
+            ATHLE<span>TAKER</span>
+        </a>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+        <ul class="nav-links">
+            <li><a href="Home.html">Home</a></li>
+            <li><a href="Playerdetails.php">Players</a></li>
+            <li><a href="thisseason.php">Fixtures</a></li>
+            <li><a href="playercomparision.php">Compare</a></li>
+            <li><a href="Historicalachievement.html">History</a></li>
+            <li><a href="About.html">About</a></li>
+        </ul>
 
-        ?>
-      <div class="fixture-card">
-        <div class="competition"><?php echo $row['Competition']?></div>
-        <div class="gameweek">Gameweek:<?php echo $row['Gameweek']?></div>
-        <div class="teams">
-          <div class="home-team"><?php echo $row['Hometeam']?></div>
-          <div class="away-team"><?php echo $row['Awayteam']?></div>
+    </nav>
+
+
+    <!-- PAGE HEADER -->
+    <section class="fixtures-hero">
+
+        <div class="fixtures-hero-content">
+
+            <span class="hero-label">MANCHESTER UNITED</span>
+
+            <h1>
+                FIXTURES <span>& RESULTS</span>
+            </h1>
+
+            <p>
+                Follow every match, explore upcoming fixtures
+                and revisit Manchester United's results.
+            </p>
+
         </div>
-        <div class="venue"><?php echo $row['Venue']?></div>
-        <div class="date"><?php echo $row['Matchdate']?></div>
-        <div class="time"><?php echo $row['Matchtime']?></div>
-        
-      </div>
 
-      <?php
-            }
-          }
-  ?>
-  <!-- Previous Results -->
-  <div class="section">
-    <h2>📊 Previous Results</h2>
-    <div class="card-container">
-      <?php
-          include 'dbconnect.php';
+    </section>
 
-          $sql="select * from results";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+    <!-- UPCOMING FIXTURES -->
+    <main class="fixtures-main">
 
-        ?>
-      <div class="fixture-card">
-        <div class="competition"><?php echo $row['Competition']?></div>
-        <div class="gameweek">Gameweek:<?php echo $row['Gameweek']?></div>
-        <div class="teams">
-          <div class="home-team"><?php echo $row['Hometeam']?></div>
-          <div class="away-team"><?php echo $row['Awayteam']?></div>
-        </div>
-        <div class="venue"><?php echo $row['Venue']?></div>
-        <div class="date"><?php echo $row['Matchdate']?></div>
+        <section class="match-section">
 
-      </div>
+            <div class="section-heading">
+                <span class="eyebrow">What's next?</span>
+                <h2>Upcoming Fixtures</h2>
+                <p>Check out the upcoming Manchester United matches.</p>
+            </div>
 
-      <?php
-            }
-          }
-  ?>
-  <footer>
-    &copy; 2025 Athletaker
-  </footer>
+            <div class="match-grid">
+
+                <?php if ($fixtureResult && mysqli_num_rows($fixtureResult) > 0): ?>
+
+                    <?php while ($row = mysqli_fetch_assoc($fixtureResult)): ?>
+
+                        <article class="match-card">
+
+                            <div class="match-competition">
+                                <?php echo displayValue($row['Competition']); ?>
+                            </div>
+
+                            <div class="match-gameweek">
+                                Gameweek <?php echo displayValue($row['Gameweek']); ?>
+                            </div>
+
+                            <div class="match-teams">
+
+                                <div class="match-team">
+                                    <span class="team-name">
+                                        <?php echo displayValue($row['Hometeam']); ?>
+                                    </span>
+                                    <span class="team-label">HOME</span>
+                                </div>
+
+                                <span class="match-vs">VS</span>
+
+                                <div class="match-team">
+                                    <span class="team-name">
+                                        <?php echo displayValue($row['Awayteam']); ?>
+                                    </span>
+                                    <span class="team-label">AWAY</span>
+                                </div>
+
+                            </div>
+
+                            <div class="match-divider"></div>
+
+                            <div class="match-information">
+                                <p>
+                                    <span>Venue</span>
+                                    <?php echo displayValue($row['Venue']); ?>
+                                </p>
+
+                                <p>
+                                    <span>Date</span>
+                                    <?php echo displayValue($row['Matchdate']); ?>
+                                </p>
+
+                                <p>
+                                    <span>Time</span>
+                                    <?php echo displayValue($row['Matchtime']); ?>
+                                </p>
+                            </div>
+
+                            <div class="match-status upcoming-status">
+                                UPCOMING
+                            </div>
+
+                        </article>
+
+                    <?php endwhile; ?>
+
+                <?php else: ?>
+
+                    <div class="empty-matches">
+                        <h3>No Upcoming Fixtures</h3>
+                        <p>There are currently no upcoming matches available.</p>
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
+
+        </section>
+
+
+        <!-- PREVIOUS RESULTS -->
+        <section class="match-section">
+
+            <div class="section-heading">
+                <span class="eyebrow">The journey so far</span>
+                <h2>Previous Results</h2>
+                <p>Look back at Manchester United's previous matches.</p>
+            </div>
+
+            <div class="match-grid">
+
+                <?php if ($resultsResult && mysqli_num_rows($resultsResult) > 0): ?>
+
+                    <?php while ($row = mysqli_fetch_assoc($resultsResult)): ?>
+
+                        <article class="match-card result-card">
+
+                            <div class="match-competition">
+                                <?php echo displayValue($row['Competition']); ?>
+                            </div>
+
+                            <div class="match-gameweek">
+                                Gameweek <?php echo displayValue($row['Gameweek']); ?>
+                            </div>
+
+                            <div class="match-teams">
+
+                                <div class="match-team">
+                                    <span class="team-name">
+                                        <?php echo displayValue($row['Hometeam']); ?>
+                                    </span>
+                                    <span class="team-label">HOME</span>
+                                </div>
+
+                                <span class="match-vs">VS</span>
+
+                                <div class="match-team">
+                                    <span class="team-name">
+                                        <?php echo displayValue($row['Awayteam']); ?>
+                                    </span>
+                                    <span class="team-label">AWAY</span>
+                                </div>
+
+                            </div>
+
+                            <div class="match-divider"></div>
+
+                            <div class="match-information">
+
+                                <p>
+                                    <span>Venue</span>
+                                    <?php echo displayValue($row['Venue']); ?>
+                                </p>
+
+                                <p>
+                                    <span>Date</span>
+                                    <?php echo displayValue($row['Matchdate']); ?>
+                                </p>
+
+                            </div>
+
+                            <div class="match-status completed-status">
+                                COMPLETED
+                            </div>
+
+                        </article>
+
+                    <?php endwhile; ?>
+
+                <?php else: ?>
+
+                    <div class="empty-matches">
+                        <h3>No Previous Results</h3>
+                        <p>There are currently no previous results available.</p>
+                    </div>
+
+                <?php endif; ?>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <p>
+            &copy; 2026 <span>Athletaker</span>.
+            An independent fan-made Manchester United project.
+        </p>
+
+    </footer>
+
 </body>
 </html>
