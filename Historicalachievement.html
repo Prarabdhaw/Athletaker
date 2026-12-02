@@ -1,86 +1,565 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="Historicalachievements.css">
+
+    <title>Club History | Athletaker</title>
+
+    <style>
+        :root {
+            --red: #da291c;
+            --red-dark: #a71912;
+            --background: #101014;
+            --surface: #19191f;
+            --surface-light: #22222a;
+            --text: #f5f5f5;
+            --muted: #a5a5ad;
+            --border: rgba(255,255,255,0.09);
+            --gold: #d8ad58;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* NAVIGATION */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 7%;
+            background: #15151a;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: var(--red);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+        }
+
+        /* HERO */
+
+        .history-hero {
+            padding: 85px 7%;
+            background:
+                linear-gradient(90deg, #101014, rgba(16,16,20,.82)),
+                linear-gradient(135deg, #4c100d, #17171d);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero-label {
+            color: #ff7167;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .history-hero h1 {
+            font-size: clamp(38px, 5vw, 60px);
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 18px 0;
+        }
+
+        .history-hero h1 span {
+            color: var(--red);
+        }
+
+        .history-hero p {
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        /* INTRODUCTION */
+
+        .history-intro {
+            padding: 55px 7% 20px;
+            text-align: center;
+        }
+
+        .history-intro h2 {
+            font-size: 30px;
+            margin: 12px 0;
+        }
+
+        .history-intro p {
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        /* TROPHY CARDS */
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto 70px;
+            padding: 0 7%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .trophy {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--red);
+            border-radius: 10px;
+            padding: 27px 23px;
+            transition: .25s ease;
+            overflow: hidden;
+        }
+
+        .trophy:hover {
+            transform: translateY(-6px);
+            background: var(--surface-light);
+            border-color: rgba(218,41,28,.5);
+        }
+
+        .trophy-icon {
+            font-size: 30px;
+            margin-bottom: 18px;
+        }
+
+        .trophy h2 {
+            font-size: 17px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .trophy-count {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .trophy-count strong {
+            font-size: 36px;
+            color: var(--gold);
+            font-weight: 900;
+        }
+
+        .trophy-count span {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .trophy small {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
+        }
+
+        /* HISTORICAL MILESTONES */
+
+        .milestones {
+            padding: 60px 7%;
+            background: #15151a;
+            border-top: 1px solid var(--border);
+        }
+
+        .milestones-heading {
+            text-align: center;
+            margin-bottom: 45px;
+        }
+
+        .milestones-heading h2 {
+            font-size: 30px;
+            margin: 12px 0;
+        }
+
+        .milestones-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .timeline {
+            max-width: 850px;
+            margin: auto;
+            border-left: 2px solid var(--red);
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 35px;
+            background: var(--surface);
+            padding: 22px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -39px;
+            top: 25px;
+            width: 14px;
+            height: 14px;
+            background: var(--red);
+            border: 3px solid var(--background);
+            border-radius: 50%;
+        }
+
+        .timeline-year {
+            color: var(--gold);
+            font-weight: 900;
+            font-size: 19px;
+        }
+
+        .timeline-item h3 {
+            margin: 9px 0;
+            font-size: 17px;
+        }
+
+        .timeline-item p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #09090c;
+            padding: 25px 7%;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                grid-template-columns: 1fr;
+                padding: 0 6%;
+            }
+
+            .history-hero {
+                padding: 60px 6%;
+            }
+
+            .history-intro {
+                padding: 45px 6% 15px;
+            }
+
+            .milestones {
+                padding: 45px 7%;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <nav>
-    <a href="Home.html">Home</a>
-    <a href="Playerdetails.php">Players</a>
-    </div>
-    <div class="dropdown">
-      <a href="#" class="dropdownbtn">Team</a>
-      <div class="dropdowncontent">
-        <a href="thisseason.php">This Season</a>
-        <a href="Historicalachievement.html">Historical Achievements</a>
-      </div>
 
-    </div>
-    <a href="About.html">About</a>
-    <a href="Contact.html">Contact</a>
-  </nav>
-  <header>
-    <h1>Historical Achievements</h1>
-    <p>From Busby Babes to Treble Kings — United’s Glorious Journey.</p>
-  </header>
-  <div class="container">
+    <!-- NAVIGATION -->
 
-    <div class="trophy">
-      <h2>Premier League / First Division</h2>
-      <p><strong>Titles:</strong> 20</p>
-    </div>
+    <nav class="navbar">
 
-    <div class="trophy">
-      <h2>FA Cup</h2>
-      <p><strong>Titles:</strong> 13</p>
-    </div>
+        <a href="Home.html" class="brand">
+            ATHLE<span>TAKER</span>
+        </a>
 
-    <div class="trophy">
-      <h2>EFL Cup (Carabao Cup)</h2>
-      <p><strong>Titles:</strong> 6</p>
-    </div>
+        <ul class="nav-links">
+            <li><a href="Home.html">Home</a></li>
+            <li><a href="Playerdetails.php">Players</a></li>
+            <li><a href="thisseason.php">Fixtures</a></li>
+            <li><a href="playercomparision.php">Compare</a></li>
+            <li><a href="Historicalachievement.html" class="active">History</a></li>
+            <li><a href="About.html">About</a></li>
+        </ul>
 
-    <div class="trophy">
-      <h2>FA Community Shield</h2>
-      <p><strong>Titles:</strong> 21 <small>(including shared)</small></p>
-    </div>
+    </nav>
 
-    <div class="trophy">
-      <h2>UEFA Champions League</h2>
-      <p><strong>Titles:</strong> 3</p>
-    </div>
+    <!-- HERO SECTION -->
 
-    <div class="trophy">
-      <h2>UEFA Europa League</h2>
-      <p><strong>Titles:</strong> 1</p>
-    </div>
+    <header class="history-hero">
 
-    <div class="trophy">
-      <h2>UEFA Super Cup</h2>
-      <p><strong>Titles:</strong> 1</p>
-    </div>
+        <div class="hero-content">
 
-    <div class="trophy">
-      <h2>FIFA Club World Cup</h2>
-      <p><strong>Titles:</strong> 1</p>
-    </div>
+            <span class="hero-label">EST. 1878 · MANCHESTER UNITED</span>
 
-    <div class="trophy">
-      <h2>Intercontinental Cup</h2>
-      <p><strong>Titles:</strong> 1</p>
-    </div>
+            <h1>A LEGACY OF <span>GREATNESS.</span></h1>
 
-    <div class="trophy">
-      <h2>UEFA Cup Winners Cup</h2>
-      <p><strong>Titles:</strong> 1</p>
-    </div>
+            <p>
+                From the Busby Babes to the Class of '92 and the Treble Kings,
+                explore the history, achievements and unforgettable moments
+                that made Manchester United one of football's most iconic clubs.
+            </p>
 
-  </div>
-  <footer>
-    &copy; 2025 Athletaker
-  </footer>
+        </div>
+
+    </header>
+
+    <!-- TROPHY INTRODUCTION -->
+
+    <section class="history-intro">
+
+        <span class="hero-label">THE SILVERWARE</span>
+
+        <h2>A Cabinet Full of History</h2>
+
+        <p>
+            Decades of passion, determination and unforgettable performances
+            have built Manchester United's remarkable trophy collection.
+            Here is a look at the club's major honours.
+        </p>
+
+    </section>
+
+    <!-- TROPHY COLLECTION -->
+
+    <main class="container">
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>Premier League / First Division</h2>
+            <div class="trophy-count">
+                <strong>20</strong>
+                <span>Titles</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>FA Cup</h2>
+            <div class="trophy-count">
+                <strong>13</strong>
+                <span>Titles</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>EFL Cup (Carabao Cup)</h2>
+            <div class="trophy-count">
+                <strong>6</strong>
+                <span>Titles</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🥇</div>
+            <h2>FA Community Shield</h2>
+            <div class="trophy-count">
+                <strong>21</strong>
+                <span>Titles</span>
+            </div>
+            <small>Including shared honours</small>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>UEFA Champions League</h2>
+            <div class="trophy-count">
+                <strong>3</strong>
+                <span>Titles</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>UEFA Europa League</h2>
+            <div class="trophy-count">
+                <strong>1</strong>
+                <span>Title</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>UEFA Super Cup</h2>
+            <div class="trophy-count">
+                <strong>1</strong>
+                <span>Title</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🌍</div>
+            <h2>FIFA Club World Cup</h2>
+            <div class="trophy-count">
+                <strong>1</strong>
+                <span>Title</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🌍</div>
+            <h2>Intercontinental Cup</h2>
+            <div class="trophy-count">
+                <strong>1</strong>
+                <span>Title</span>
+            </div>
+        </div>
+
+        <div class="trophy">
+            <div class="trophy-icon">🏆</div>
+            <h2>UEFA Cup Winners' Cup</h2>
+            <div class="trophy-count">
+                <strong>1</strong>
+                <span>Title</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- HISTORICAL MILESTONES -->
+
+    <section class="milestones">
+
+        <div class="milestones-heading">
+            <span class="hero-label">MOMENTS THAT MADE HISTORY</span>
+            <h2>United Through the Years</h2>
+            <p>Some unforgettable chapters in Manchester United's story.</p>
+        </div>
+
+        <div class="timeline">
+
+            <div class="timeline-item">
+                <span class="timeline-year">1878</span>
+                <h3>The Club Is Founded</h3>
+                <p>
+                    Founded as Newton Heath LYR Football Club, the club
+                    began its journey that would eventually lead to
+                    Manchester United.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1902</span>
+                <h3>The Manchester United Name</h3>
+                <p>
+                    Newton Heath was reorganised and renamed Manchester United,
+                    marking the beginning of a new chapter.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1958</span>
+                <h3>The Munich Air Disaster</h3>
+                <p>
+                    A tragedy that deeply affected the club and the football
+                    world. United would rebuild in honour of those lost.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1968</span>
+                <h3>European Champions</h3>
+                <p>
+                    Manchester United became the first English club to win
+                    the European Cup, defeating Benfica at Wembley.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">1999</span>
+                <h3>The Historic Treble</h3>
+                <p>
+                    United won the Premier League, FA Cup and UEFA Champions
+                    League in the same season, completing one of football's
+                    greatest achievements.
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <span class="timeline-year">2008</span>
+                <h3>European Glory in Moscow</h3>
+                <p>
+                    United defeated Chelsea on penalties to win their third
+                    European Cup / Champions League title.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <p>&copy; 2026 Athletaker. Built for the fans.</p>
+    </footer>
+
 </body>
 </html>

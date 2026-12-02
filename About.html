@@ -1,51 +1,552 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>About | Athletaker</title>
-  <link rel="stylesheet" href="About.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>About | Athletaker</title>
+
+    <style>
+        :root {
+            --red: #da291c;
+            --red-dark: #a71912;
+            --background: #101014;
+            --surface: #19191f;
+            --surface-light: #22222a;
+            --text: #f5f5f5;
+            --muted: #a5a5ad;
+            --border: rgba(255,255,255,0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.7;
+        }
+
+        /* NAVIGATION */
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 7%;
+            background: #15151a;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: var(--red);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+        }
+
+        /* HERO */
+
+        .about-hero {
+            padding: 90px 7%;
+            background:
+                linear-gradient(90deg, #101014, rgba(16,16,20,.82)),
+                linear-gradient(135deg, #4c100d, #17171d);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero-label {
+            color: #ff7167;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .about-hero h1 {
+            font-size: clamp(40px, 5vw, 62px);
+            font-weight: 900;
+            line-height: 1.15;
+            margin: 18px 0;
+        }
+
+        .about-hero h1 span {
+            color: var(--red);
+        }
+
+        .about-hero p {
+            color: var(--muted);
+            font-size: 16px;
+            max-width: 650px;
+        }
+
+        /* MAIN CONTENT */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 65px 7%;
+        }
+
+        .about-intro {
+            margin-bottom: 55px;
+        }
+
+        .about-intro h2 {
+            font-size: 30px;
+            margin: 12px 0;
+        }
+
+        .about-intro p {
+            color: var(--muted);
+            font-size: 15px;
+            max-width: 850px;
+        }
+
+        /* MISSION AND VISION */
+
+        .purpose-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 65px;
+        }
+
+        .purpose-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--red);
+            border-radius: 10px;
+            padding: 30px;
+            transition: .25s ease;
+        }
+
+        .purpose-card:hover {
+            transform: translateY(-5px);
+            background: var(--surface-light);
+        }
+
+        .purpose-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .purpose-card h2 {
+            font-size: 22px;
+            margin-bottom: 12px;
+        }
+
+        .purpose-card p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* FEATURES */
+
+        .features-section {
+            margin-bottom: 65px;
+        }
+
+        .section-heading {
+            margin-bottom: 28px;
+        }
+
+        .section-heading h2 {
+            font-size: 30px;
+            margin: 10px 0;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 25px;
+            transition: .25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(218,41,28,.6);
+        }
+
+        .feature-card .icon {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .feature-card h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* TECHNOLOGY */
+
+        .technology-section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 35px;
+        }
+
+        .technology-section h2 {
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .technology-section p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .technology-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .technology-item {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px 20px;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* CLOSING SECTION */
+
+        .closing-section {
+            margin-top: 65px;
+            padding: 45px 30px;
+            text-align: center;
+            background: linear-gradient(135deg, #4c100d, #19191f);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .closing-section h2 {
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .closing-section p {
+            color: #d0c9c9;
+            font-size: 14px;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #09090c;
+            padding: 25px 7%;
+            text-align: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .footer p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 900px) {
+            .navbar {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .about-hero {
+                padding: 60px 6%;
+            }
+
+            .container {
+                padding: 45px 6%;
+            }
+
+            .purpose-grid,
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .technology-section {
+                padding: 25px;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+        }
+
+    </style>
 </head>
+
 <body>
-   <nav>
-    <a href="Home.html">Home</a>
-    <a href="Playerdetails.php">Players</a>
-    <div class="dropdown">
-      <a href="#" class="dropdownbtn">Team</a>
-      <div class="dropdowncontent">
-        <a href="thisseason.php">This Season</a>
-        <a href="Historicalachievement.html">Historical Achievements</a>
-      </div>
 
-    </div>
-    <a href="About.html">About</a>
-    <a href="Contact.html">Contact</a>
-  </nav> 
-  <main class="container">
-    <section class="about">
-      <h2>About Athletaker</h2>
-      <p>
-        Athletaker is an innovative Athlete Management System designed to streamline the tracking and analysis of player data for Man United.
-        From performance stats and training logs, Athletaker helps coaches and teams manage athletes effectively and efficiently.
-      </p>
-    </section>
+    <!-- NAVIGATION -->
 
-    <section class="mission">
-      <h2>Our Mission</h2>
-      <p>
-        To empower athletes by providing an intuitive platform to manage data, track progress, and enhance performance through technology.
-      </p>
-    </section>
+    <nav class="navbar">
 
-    <section class="vision">
-      <h2>Our Vision</h2>
-      <p>
-        We aim to be the most trusted platform for athletic data management, supporting the growth of talent and promoting excellence in sports worldwide.
-      </p>
-    </section>
-  </main>
-  <footer>
-    &copy; 2025 Athletaker
-  </footer>
+        <a href="Home.html" class="brand">
+            ATHLE<span>TAKER</span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="Home.html">Home</a></li>
+            <li><a href="Playerdetails.php">Players</a></li>
+            <li><a href="thisseason.php">Fixtures</a></li>
+            <li><a href="playercomparision.php">Compare</a></li>
+            <li><a href="Historicalachievement.html">History</a></li>
+            <li><a href="About.html" class="active">About</a></li>
+        </ul>
+
+    </nav>
+
+    <!-- HERO -->
+
+    <header class="about-hero">
+
+        <div class="hero-content">
+
+            <span class="hero-label">ABOUT ATHLETAKER</span>
+
+            <h1>BUILT FOR THE <span>FANS.</span></h1>
+
+            <p>
+                More than just football statistics.
+                A dedicated platform to explore Manchester United's players,
+                performances, fixtures and history.
+            </p>
+
+        </div>
+
+    </header>
+
+    <main class="container">
+
+        <!-- ABOUT -->
+
+        <section class="about-intro">
+
+            <span class="hero-label">WHO WE ARE</span>
+
+            <h2>About Athletaker</h2>
+
+            <p>
+                Athletaker is a web-based Athlete Management System designed
+                around Manchester United. It provides a centralised platform
+                for tracking player information, exploring performance
+                statistics, comparing players and following the club's
+                achievements. Our goal is to make football information
+                accessible through a simple and user-friendly interface.
+            </p>
+
+        </section>
+
+        <!-- MISSION AND VISION -->
+
+        <section class="purpose-grid">
+
+            <div class="purpose-card">
+
+                <div class="purpose-icon">🎯</div>
+
+                <h2>Our Mission</h2>
+
+                <p>
+                    To empower athletes and football enthusiasts by providing
+                    an intuitive platform to manage player data, track
+                    performance and explore football information through
+                    technology.
+                </p>
+
+            </div>
+
+            <div class="purpose-card">
+
+                <div class="purpose-icon">🔭</div>
+
+                <h2>Our Vision</h2>
+
+                <p>
+                    We aim to build a trusted platform for sports data
+                    management, supporting the growth of talent and promoting
+                    excellence in sports through accessible technology.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- FEATURES -->
+
+        <section class="features-section">
+
+            <div class="section-heading">
+
+                <span class="hero-label">WHAT WE OFFER</span>
+
+                <h2>Explore Athletaker</h2>
+
+                <p>
+                    Everything you need to explore Manchester United
+                    in one place.
+                </p>
+
+            </div>
+
+            <div class="feature-grid">
+
+                <div class="feature-card">
+                    <div class="icon">👥</div>
+                    <h3>Player Information</h3>
+                    <p>
+                        Explore player profiles, positions, appearances
+                        and other important statistics.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">⚽</div>
+                    <h3>Fixtures & Results</h3>
+                    <p>
+                        Keep track of upcoming matches and previously
+                        played games.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>Player Comparison</h3>
+                    <p>
+                        Compare two players side by side and explore
+                        their performance statistics.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">🏆</div>
+                    <h3>Club Achievements</h3>
+                    <p>
+                        Discover Manchester United's trophies,
+                        milestones and memorable moments.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">📈</div>
+                    <h3>Performance Tracking</h3>
+                    <p>
+                        Organise player statistics and make football
+                        information easier to understand.
+                    </p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="icon">💻</div>
+                    <h3>User-Friendly Experience</h3>
+                    <p>
+                        Access football information through a simple,
+                        organised and responsive interface.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CLOSING -->
+
+        <section class="closing-section">
+
+            <h2>MORE THAN A CLUB. A WAY OF LIFE.</h2>
+
+            <p>
+                Celebrating the history, passion and spirit of
+                Manchester United, one page at a time.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+        <p>&copy; 2026 Athletaker. Built for the fans.</p>
+    </footer>
+
 </body>
 </html>
