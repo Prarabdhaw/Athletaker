@@ -1,238 +1,159 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Player Details</title>
-  <style>
-    h2{
-      font-size:30px;
-      text-align:center;
-      font-family: 'Bebas Neue', sans-serif;
-    }
-   body{
-    margin-top: 100px;
-   }
-  header h1{
-    font-size: 40px;
-    align-content: center;
-    text-align: center;
-    margin-top: 30px;
-    font-family:'Bebas Neue', sans-serif;
-    color: #000000;
-  }
-  header p{
-    font-size: 20px;
-    align-content: center;
-    text-align: center;
-    font-family: cursive;
-  }
-  .table-container{
-      margin-top:100px;
-  }
-  table {
-    width: 70%;
-    border-collapse: collapse;
-    margin: 0 auto;
-  }
-  .thead{
-    background-color:#DA291C;
-    color:white;
-    margin:80%;
-  }
-  .tdetails{
-    text-align:center;
-  }
-  </style>
-</head>
-<body>
-  <header>
-      <h1>Player Details</h1>
-      <p>Where Champions Are Tracked</p>
-  </header>
-  <div class="table-container">
-    <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            
-            <th>Clean Sheets</th>
-            <th>Contract</th>
-            <th>Actions</th>
-        </tr>
-        <h2>🧤Goalkeepers</h2>
-        <?php
-          include 'dbconnect.php';
 
-          $sql="select * from playerdetails where position='Goalkeeper'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+<?php
+require_once 'admin_auth.php';
+admin_require_login();
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+require_once 'dbconnect.php';
+require_once 'admin_layout.php';
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Cleansheets']?></td>
-            <td><?php echo $row['Contract']?></td>
-            <td>
-            <button><a href="deleteplayer.php?Id=<?php echo $row['Id'];?>">Delete</a></button>
-            <button><a href="adminupdateplayer.php?Id=<?php echo $row['Id'];?>">Update</a></button>
-            </td>  
-          </tr>
-          <?php
-          }
-        }
-        ?>
-    </table>
-    <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            <th>Goals</th>
-            <th>Assists</th>
-            <th>Clean Sheets</th>
-            <th>Contract</th>
-            <th>Actions</th>
-        </tr>
-        <h2>🛡️Defenders</h2>
-        <?php
-          include 'dbconnect.php';
+$result = mysqli_query(
+    $conn,
+    'SELECT Id, Name, Age, Jersey, Position, Matches, Goals,
+            Assists, Cleansheets, Contract
+     FROM playerdetails
+     ORDER BY FIELD(Position, "Goalkeeper", "Defender", "Midfielder", "Attacker"), Jersey'
+);
 
-          $sql="select * from playerdetails where position='Defender'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+if (!$result) {
+    http_response_code(500);
+    exit('Unable to load player records.');
+}
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+$messages = [
+    'player-added' => 'Player added successfully.',
+    'player-updated' => 'Player updated successfully.',
+    'player-deleted' => 'Player deleted successfully.',
+    'not-found' => 'The requested record was not found.'
+];
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Goals']?></td>
-            <td><?php echo $row['Assists']?></td>
-            <td><?php echo $row['Cleansheets']?></td>
-            <td><?php echo $row['Contract']?></td>
-            <td>
-            <button><a href="deleteplayer.php?Id=<?php echo $row['Id'];?>">Delete</a></button>
-            <button><a href="adminupdateplayer.php?Id=<?php echo $row['Id'];?>">Update</a></button>
-            </td> 
-          </tr>
-          <?php
-          }
-        }
-        ?>
-        <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            <th>Goals</th>
-            <th>Assists</th>
+$status = $_GET['status'] ?? '';
 
-            <th>Contract</th>
-            <th>Actions</th>
-        </tr>
-        <h2>🪄Midfielders</h2>
-        <?php
-          include 'dbconnect.php';
+admin_page_start('Player records', 'players');
+?>
 
-          $sql="select * from playerdetails where position='Midfielder'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+<div class="page-intro">
+    <p>View and manage every player record stored in the database.</p>
+</div>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+<?php if (isset($messages[$status])): ?>
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Goals']?></td>
-            <td><?php echo $row['Assists']?></td>
-            <td><?php echo $row['Contract']?></td>
-            <td>
-            <button><a href="deleteplayer.php?Id=<?php echo $row['Id'];?>">Delete</a></button>
-            <button><a href="adminupdateplayer.php?Id=<?php echo $row['Id'];?>">Update</a></button>
-            </td>   
-          </tr>
-          <?php
-          }
-        }
-        ?>
-    </table>
-    <table cellpadding="10px" border="2">
-        <tr class="thead">
-            <th>Id</th>
-            <th>Name</th>
-            <th>Age</th>
-            <th>Jersey</th>
-            <th>Position</th>
-            <th>Matches</th>
-            <th>Goals</th>
-            <th>Assists</th>
+    <div class="alert <?= $status === 'not-found' ? 'alert-error' : 'alert-success' ?>">
+        <?= admin_e($messages[$status]) ?>
+    </div>
 
-            <th>Contract</th>
-            <th>Actions</th>
-        </tr>
-        <h2>🎯Attackers</h2>
-        <?php
-          include 'dbconnect.php';
+<?php endif; ?>
 
-          $sql="select * from playerdetails where position='Attacker'";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+<div class="section-heading">
+    <h2>All players</h2>
+    <a class="btn" href="admininsertplayerdata.php">＋ Add player</a>
+</div>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+<div class="panel">
 
-        ?>
-          <tr class="tdetails">
-            <td><?php echo $row['Id']?></td>
-            <td><?php echo $row['Name']?></td>
-            <td><?php echo $row['Age']?></td>
-            <td><?php echo $row['Jersey']?></td>
-            <td><?php echo $row['Position']?></td>
-            <td><?php echo $row['Matches']?></td>
-            <td><?php echo $row['Goals']?></td>
-            <td><?php echo $row['Assists']?></td>
-            <td><?php echo $row['Contract']?></td>
-            <td>
-            <button><a href="deleteplayer.php?Id=<?php echo $row['Id'];?>">Delete</a></button>
-            <button><a href="adminupdateplayer.php?Id=<?php echo $row['Id'];?>">Update</a></button>
-            </td> 
-          </tr>
-          <?php
-          }
-        }
-        ?>
-    </table>
-  </div>
-</body>
-</html>
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Player</th>
+                    <th>Age</th>
+                    <th>Jersey</th>
+                    <th>Position</th>
+                    <th>Matches</th>
+                    <th>Goals</th>
+                    <th>Assists</th>
+                    <th>Clean sheets</th>
+                    <th>Contract</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php if (mysqli_num_rows($result) === 0): ?>
+
+                    <tr>
+                        <td colspan="11" class="empty-state">
+                            No player records found.
+                        </td>
+                    </tr>
+
+                <?php else: ?>
+
+                    <?php while ($player = mysqli_fetch_assoc($result)): ?>
+
+                        <tr>
+
+                            <td><?= admin_e($player['Id']) ?></td>
+
+                            <td>
+                                <strong><?= admin_e($player['Name']) ?></strong>
+                            </td>
+
+                            <td><?= admin_e($player['Age']) ?></td>
+                            <td><?= admin_e($player['Jersey']) ?></td>
+
+                            <td>
+                                <span class="badge">
+                                    <?= admin_e($player['Position']) ?>
+                                </span>
+                            </td>
+
+                            <td><?= admin_e($player['Matches']) ?></td>
+                            <td><?= admin_e($player['Goals']) ?></td>
+                            <td><?= admin_e($player['Assists']) ?></td>
+                            <td><?= admin_e($player['Cleansheets']) ?></td>
+                            <td><?= admin_e($player['Contract']) ?></td>
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <a
+                                        class="btn btn-small btn-secondary"
+                                        href="adminupdateplayer.php?Id=<?= rawurlencode($player['Id']) ?>"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        action="deleteplayer.php"
+                                        method="POST"
+                                        onsubmit="return confirm('Delete this player record?');"
+                                    >
+
+                                        <?= admin_csrf_field() ?>
+
+                                        <input
+                                            type="hidden"
+                                            name="Id"
+                                            value="<?= admin_e($player['Id']) ?>"
+                                        >
+
+                                        <button class="btn btn-small btn-danger" type="submit">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endwhile; ?>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<?php admin_page_end(); ?>

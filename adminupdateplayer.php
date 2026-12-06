@@ -1,144 +1,211 @@
-<?php 
-    include 'dbconnect.php';
-    $Id=$_GET['Id'];
-    $sql="Select * from playerdetails where Id='$Id'";
-    $result=mysqli_query($conn,$sql);
-    $row=mysqli_fetch_array($result);
+
+<?php
+require_once 'admin_auth.php';
+admin_require_login();
+
+require_once 'dbconnect.php';
+require_once 'admin_layout.php';
+
+$id = trim($_GET['Id'] ?? $_POST['Id'] ?? '');
+
+if ($id === '') {
+    admin_redirect('adminviewplayer.php');
+}
+
+$stmt = mysqli_prepare(
+    $conn,
+    'SELECT * FROM playerdetails WHERE Id = ? LIMIT 1'
+);
+
+mysqli_stmt_bind_param($stmt, 's', $id);
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+$player = $result ? mysqli_fetch_assoc($result) : null;
+
+mysqli_stmt_close($stmt);
+
+if (!$player) {
+    admin_redirect('adminviewplayer.php?status=not-found');
+}
+
+$error = '';
+
+$positions = [
+    'Goalkeeper',
+    'Defender',
+    'Midfielder',
+    'Attacker'
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    admin_verify_csrf();
+
+    $name = trim($_POST['Name'] ?? '');
+    $age = trim($_POST['Age'] ?? '');
+    $jersey = trim($_POST['Jersey'] ?? '');
+    $position = $_POST['Position'] ?? '';
+    $matches = trim($_POST['Matches'] ?? '');
+    $goals = trim($_POST['Goals'] ?? '');
+    $assists = trim($_POST['Assists'] ?? '');
+    $cleansheets = trim($_POST['Cleansheets'] ?? '');
+    $contract = trim($_POST['Contract'] ?? '');
+
+    if (
+        $name === '' || $age === '' || $jersey === '' ||
+        !in_array($position, $positions, true) ||
+        $matches === '' || $goals === '' || $assists === '' ||
+        $cleansheets === '' || $contract === ''
+    ) {
+
+        $error = 'Please complete every field.';
+
+    } else {
+
+        $update = mysqli_prepare(
+            $conn,
+            'UPDATE playerdetails
+             SET Name=?, Age=?, Jersey=?, Position=?, Matches=?,
+                 Goals=?, Assists=?, Cleansheets=?, Contract=?
+             WHERE Id=?'
+        );
+
+        mysqli_stmt_bind_param(
+            $update,
+            'ssssssssss',
+            $name,
+            $age,
+            $jersey,
+            $position,
+            $matches,
+            $goals,
+            $assists,
+            $cleansheets,
+            $contract,
+            $id
+        );
+
+        if (mysqli_stmt_execute($update)) {
+
+            mysqli_stmt_close($update);
+
+            admin_redirect('adminviewplayer.php?status=player-updated');
+
+        }
+
+        $error = 'Unable to update this player.';
+
+        mysqli_stmt_close($update);
+    }
+
+    $player = array_merge($player, $_POST);
+}
+
+admin_page_start('Edit player', 'players');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Insert Player Details</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f8f8f8;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
 
-    .form-container {
-      background-color: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 0 12px rgba(0,0,0,0.2);
-      width: 100%;
-      max-width: 500px;
-    }
+<div class="page-intro">
+    <p>Update the selected player record. The player ID remains unchanged.</p>
+</div>
 
-    h2 {
-      text-align: center;
-      margin-bottom: 25px;
-      color: #b30000;
-    }
+<div class="panel">
 
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
-    }
+    <h2><?= admin_e($player['Name']) ?></h2>
 
-    input[type="text"],
-    input[type="number"],input[type="date"]{
-      width: 100%;
-      padding: 10px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
-    }
+    <?php if ($error): ?>
+        <div class="alert alert-error"><?= admin_e($error) ?></div>
+    <?php endif; ?>
 
-    button {
-      margin-top: 25px;
-      padding: 12px 20px;
-      background-color: #b30000;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 16px;
-      width: 100%;
-    }
+    <form class="admin-form" method="POST">
 
-    button:hover {
-      background-color: #990000;
-    }
-  </style>
-</head>
-<body>
-  <div class="form-container">
-    <h2>Insert Player Details</h2>
-    <form action="" method="POST" enctype="multipart/form-data">
-      <label for="id">Id:</label>
-      <input type="text" id="name" name="Id" value="<?php echo $row['Id'];?>"required>
+        <?= admin_csrf_field() ?>
 
-      <label for="name">Name:</label>
-      <input type="text" id="name" name="Name" value="<?php echo $row['Name'];?>"required>
+        <input type="hidden" name="Id" value="<?= admin_e($id) ?>">
 
-      <label for="age">Age:</label>
-      <input type="text" id="name" name="Age" value="<?php echo $row['Age'];?>" required>
+        <div class="form-field">
+            <label>Player ID</label>
+            <input value="<?= admin_e($id) ?>" disabled>
+        </div>
 
-      <label for="jersey">Jersey Number:</label>
-      <input type="number" id="jersey" name="Jersey" value="<?php echo $row['Jersey'];?>" required>
+        <div class="form-field">
+            <label>Player name</label>
+            <input name="Name" required value="<?= admin_e($player['Name']) ?>">
+        </div>
 
-      <label for="position">Position:</label>
-      <input type="radio" id="position" name="Position" value="Goalkeeper" <?php if($row['Position']=='Goalkeeper') echo 'checked'?> required>Goalkeeper <br>
-      <input type="radio" id="position" name="Position" value="Defender" <?php if($row['Position']=='Defender') echo 'checked'?> required>Defender <br>
-      <input type="radio" id="position" name="Position" value="Midfielder" <?php if($row['Position']=='Midfielder') echo 'checked'?> required>Midfielder <br>
-      <input type="radio" id="position" name="Position" value="Attacker" <?php if($row['Position']=='Attacker') echo 'checked'?> required >Attacker <br>
+        <div class="form-field">
+            <label>Age</label>
+            <input name="Age" type="number" min="15" max="60" required value="<?= admin_e($player['Age']) ?>">
+        </div>
 
-      <label for="matches">Matches:</label>
-      <input type="number" id="matches" name="Matches" value="<?php echo $row['Matches'];?>" required>
+        <div class="form-field">
+            <label>Jersey number</label>
+            <input name="Jersey" type="number" min="1" max="99" required value="<?= admin_e($player['Jersey']) ?>">
+        </div>
 
-      <label for="goals">Goals:</label>
-      <input type="number" id="goals" name="Goals" value="<?php echo $row['Goals'];?>" required>
+        <div class="form-field full">
+            <label>Position</label>
 
-      <label for="assists">Assists:</label>
-      <input type="number" id="assists" name="Assists" value="<?php echo $row['Assists'];?>" required>
+            <div class="radio-row">
 
-      <label for="cleansheets">Clean Sheets:</label>
-      <input type="number" id="cleansheets" name="Cleansheets" value="<?php echo $row['Cleansheets'];?>" required>
+                <?php foreach ($positions as $p): ?>
 
-      <label for="contract">Contract:</label>
-      <input type="date" id="contract" name="Contract" value="<?php echo $row['Contract'];?>" required>
+                    <label>
+                        <input
+                            type="radio"
+                            name="Position"
+                            value="<?= admin_e($p) ?>"
+                            <?= (($player['Position'] ?? '') === $p) ? 'checked' : '' ?>
+                            required
+                        >
 
-      <button type="submit" name="Submit">Submit</button>
+                        <?= admin_e($p) ?>
+                    </label>
+
+                <?php endforeach; ?>
+
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label>Matches</label>
+            <input name="Matches" type="number" min="0" required value="<?= admin_e($player['Matches']) ?>">
+        </div>
+
+        <div class="form-field">
+            <label>Goals</label>
+            <input name="Goals" type="number" min="0" required value="<?= admin_e($player['Goals']) ?>">
+        </div>
+
+        <div class="form-field">
+            <label>Assists</label>
+            <input name="Assists" type="number" min="0" required value="<?= admin_e($player['Assists']) ?>">
+        </div>
+
+        <div class="form-field">
+            <label>Clean sheets</label>
+            <input name="Cleansheets" type="number" min="0" required value="<?= admin_e($player['Cleansheets']) ?>">
+        </div>
+
+        <div class="form-field">
+            <label>Contract end date</label>
+            <input name="Contract" type="date" required value="<?= admin_e($player['Contract']) ?>">
+        </div>
+
+        <div class="form-actions">
+
+            <button class="btn" type="submit">
+                Update player
+            </button>
+
+            <a class="btn btn-secondary" href="adminviewplayer.php">
+                Cancel
+            </a>
+
+        </div>
+
     </form>
-     <a href="adminviewplayer.php"><button>View</button></a>
-  </div>
 
-  <?php
-    include 'dbconnect.php';
-    if(isset($_POST['Submit'])){
-      $Id=$_POST['Id'];
-      $Name=$_POST['Name'];
-      $Age=$_POST['Age'];
-      $Jersey=$_POST['Jersey'];
-      $Position=$_POST['Position'];
-      $Matches=$_POST['Matches'];
-      $Goals=$_POST['Goals'];
-      $Assists=$_POST['Assists'];
-      $Cleansheets=$_POST['Cleansheets'];
-      $Contract=$_POST['Contract'];
+</div>
 
-
-      $sql="Update playerdetails set Id='$Id',Name='$Name',Age='$Age',Jersey='$Jersey',Position='$Position',Matches='$Matches',Goals='$Goals',Assists='$Assists',Cleansheets='$Cleansheets',Contract='$Contract' where Id='$Id'";
-      
-      $result=mysqli_query($conn,$sql);
-
-      if($result){
-        echo "<script>alert('Records were inserted successfully')</script>";
-      }
-      else{
-      echo "<script>alert('Records were not inserted successfully')</script>";
-    }
-    }
-  ?>
-</body>
-</html>
+<?php admin_page_end(); ?>

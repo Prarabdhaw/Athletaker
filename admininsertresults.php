@@ -1,124 +1,139 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Insert Results</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f8f8f8;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
+
+<?php
+require_once 'admin_auth.php';
+admin_require_login();
+
+require_once 'dbconnect.php';
+require_once 'admin_layout.php';
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    admin_verify_csrf();
+
+    $competition = trim($_POST['Competition'] ?? '');
+    $gameweek = trim($_POST['Gameweek'] ?? '');
+    $home = trim($_POST['Hometeam'] ?? '');
+    $away = trim($_POST['Awayteam'] ?? '');
+    $venue = trim($_POST['Venue'] ?? '');
+    $date = trim($_POST['Matchdate'] ?? '');
+    $time = trim($_POST['Matchtime'] ?? '');
+
+    if (
+        $competition === '' || $gameweek === '' ||
+        $home === '' || $away === '' || $venue === '' ||
+        $date === '' || $time === ''
+    ) {
+        $error = 'Please complete every field.';
+    } elseif (!ctype_digit($gameweek)) {
+        $error = 'Gameweek must be a whole number.';
+    } else {
+
+        $stmt = mysqli_prepare(
+            $conn,
+            'INSERT INTO results
+            (Competition, Gameweek, Hometeam, Awayteam, Venue, Matchdate, Matchtime)
+            VALUES (?, ?, ?, ?, ?, ?, ?)'
+        );
+
+        if ($stmt) {
+
+            mysqli_stmt_bind_param(
+                $stmt,
+                'sssssss',
+                $competition,
+                $gameweek,
+                $home,
+                $away,
+                $venue,
+                $date,
+                $time
+            );
+
+            if (mysqli_stmt_execute($stmt)) {
+
+                mysqli_stmt_close($stmt);
+
+                admin_redirect('adminviewthisseason.php?status=result-added#results');
+            }
+
+            $error = 'Unable to add result.';
+
+            mysqli_stmt_close($stmt);
+
+        } else {
+            $error = 'Database query could not be prepared.';
+        }
     }
+}
 
-    .form-container {
-      background-color: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 0 12px rgba(0,0,0,0.2);
-      width: 100%;
-      max-width: 500px;
-      margin-left:50px;
-    }
+admin_page_start('Add result', 'add-result');
+?>
 
-    h2 {
-      text-align: center;
-      margin-bottom: 25px;
-      color: #b30000;
-    }
+<div class="page-intro">
+    <p>Add a completed match record.</p>
+</div>
 
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
-    }
+<div class="panel">
 
-    input[type="text"],
-    input[type="number"],input[type="date"],input[type="time"]{
-      width: 100%;
-      padding: 10px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
-    }
+    <h2>Result information</h2>
 
-    button {
-      margin-top: 25px;
-      padding: 12px 20px;
-      background-color: #b30000;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 16px;
-      width: 100%;
-    }
+    <?php if ($error): ?>
+        <div class="alert alert-error"><?= admin_e($error) ?></div>
+    <?php endif; ?>
 
-    button:hover {
-      background-color: #990000;
-    }
-  </style>
-</head>
-<body>
-  <div class="form-container">
-    <h2>Insert Results</h2>
-    <form action="" method="POST" enctype="multipart/form-data">
+    <form class="admin-form" method="POST">
 
-      <label for="competition">Competition:</label>
-      <input type="text" id="competition" name="Competition" required>
+        <?= admin_csrf_field() ?>
 
-      <label for="gameweek">Gameweek:</label>
-      <input type="number" id="gameweek" name="Gameweek" required>
+        <div class="form-field">
+            <label>Competition</label>
+            <input name="Competition" required value="<?= admin_e($_POST['Competition'] ?? '') ?>">
+        </div>
 
-      <label for="Home">Home Team:</label>
-      <input type="text" id="hometeam" name="Hometeam" required>
+        <div class="form-field">
+            <label>Gameweek</label>
+            <input name="Gameweek" type="number" min="1" required value="<?= admin_e($_POST['Gameweek'] ?? '') ?>">
+        </div>
 
-      <label for="Away">Away Team:</label>
-      <input type="text" id="awayteam" name="Awayteam" required>
+        <div class="form-field">
+            <label>Home team</label>
+            <input name="Hometeam" required value="<?= admin_e($_POST['Hometeam'] ?? '') ?>">
+        </div>
 
-      <label for="venue">Venue:</label>
-      <input type="text" id="venue" name="Venue" required>
+        <div class="form-field">
+            <label>Away team</label>
+            <input name="Awayteam" required value="<?= admin_e($_POST['Awayteam'] ?? '') ?>">
+        </div>
 
-      <label for="date">Match Date:</label>
-      <input type="date" id="matchdate" name="Matchdate">
+        <div class="form-field">
+            <label>Venue</label>
+            <input name="Venue" required value="<?= admin_e($_POST['Venue'] ?? '') ?>">
+        </div>
 
-      <label for="time">Match Time:</label>
-      <input type="time" id="matchtime" name="Matchtime">
+        <div class="form-field">
+            <label>Match date</label>
+            <input name="Matchdate" type="date" required value="<?= admin_e($_POST['Matchdate'] ?? '') ?>">
+        </div>
 
-      <button type="submit" name="Submit">Submit</button>
+        <div class="form-field">
+            <label>Match time</label>
+            <input name="Matchtime" type="time" required value="<?= admin_e($_POST['Matchtime'] ?? '') ?>">
+        </div>
+
+        <div class="form-actions">
+
+            <button class="btn" type="submit">Save result</button>
+
+            <a class="btn btn-secondary" href="adminviewthisseason.php#results">
+                View results
+            </a>
+
+        </div>
+
     </form>
-    <a href="adminviewthisseason.php"><button>View</button></a>
-  </div>
 
-  <?php
-    include 'dbconnect.php';
-    if(isset($_POST['Submit'])){
-      $Competition=$_POST['Competition'];
-      $Gameweek=$_POST['Gameweek'];
-      $Hometeam=$_POST['Hometeam'];
-      $Awayteam=$_POST['Awayteam'];
-      $Venue=$_POST['Venue'];
-      $Matchdate=$_POST['Matchdate'];
-      $Matchtime=$_POST['Matchtime'];
-    
+</div>
 
-
-      $sql="Insert into results(Competition, Gameweek, Hometeam, Awayteam, Venue, Matchdate, Matchtime) Values('$Competition','$Gameweek','$Hometeam','$Awayteam','$Venue','$Matchdate','$Matchtime')";
-      $result=mysqli_query($conn,$sql);
-
-      if($result){
-        echo "<script>alert('Records were inserted successfully')</script>";
-      }
-      else{
-      echo "<script>alert('Records were not inserted successfully')</script>";
-    }
-    }
-  ?>
-</body>
-</html>
+<?php admin_page_end(); ?>

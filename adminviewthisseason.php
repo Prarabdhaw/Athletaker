@@ -1,177 +1,266 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Man Utd Fixtures & Results</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f7f7f7;
-      margin: 0;
-      padding: 0;
-    }
 
-    header {
-      background-color: #DA291C;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
+<?php
+require_once 'admin_auth.php';
+admin_require_login();
 
-    .section {
-      margin: 40px 20px;
-    }
+require_once 'dbconnect.php';
+require_once 'admin_layout.php';
 
-    .section h2 {
-      color: #DA291C;
-      text-align: center;
-    }
+$fixtures = mysqli_query(
+    $conn,
+    'SELECT Fid, Competition, Gameweek, Hometeam, Awayteam,
+            Venue, Matchdate, Matchtime
+     FROM fixtures
+     ORDER BY Matchdate, Matchtime'
+);
 
-    .card-container {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 20px;
-      margin-top: 20px;
-    }
+$results = mysqli_query(
+    $conn,
+    'SELECT Rid, Competition, Gameweek, Hometeam, Awayteam,
+            Venue, Matchdate, Matchtime
+     FROM results
+     ORDER BY Matchdate DESC, Matchtime DESC'
+);
 
-    .fixture-card {
-      width: 280px;
-      background-color: white;
-      border-radius: 12px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-      border-left: 6px solid #DA291C;
-      padding: 15px;
-      position: relative;
-    }
+if (!$fixtures || !$results) {
+    http_response_code(500);
+    exit('Unable to load fixture and result records.');
+}
 
-    .fixture-card .competition {
-      text-align: center;
-      font-weight: bold;
-      color: #DA291C;
-      font-size: 16px;
-    }
+$messages = [
+    'fixture-added' => 'Fixture added successfully.',
+    'fixture-updated' => 'Fixture updated successfully.',
+    'fixture-deleted' => 'Fixture deleted successfully.',
+    'result-added' => 'Result added successfully.',
+    'result-updated' => 'Result updated successfully.',
+    'result-deleted' => 'Result deleted successfully.',
+    'not-found' => 'The requested record was not found.'
+];
 
-    .fixture-card .gameweek {
-      text-align: center;
-      font-size: 14px;
-      color: #555;
-      margin: 5px 0;
-    }
+$status = $_GET['status'] ?? '';
 
-    .fixture-card .venue {
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 10px;
-    }
-    .fixture-card .date {
-      text-align: center;
-      font-size: 13px;
-      color: #888;
-      margin-bottom: 10px;
-    }
+admin_page_start('Fixtures & results', 'fixtures');
+?>
 
-    .teams {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 15px;
-      font-size: 16px;
-      font-weight: bold;
-    }
+<div class="page-intro">
+    <p>Manage upcoming fixtures and completed match records.</p>
+</div>
+
+<?php if (isset($messages[$status])): ?>
+
+    <div class="alert <?= $status === 'not-found' ? 'alert-error' : 'alert-success' ?>">
+        <?= admin_e($messages[$status]) ?>
+    </div>
+
+<?php endif; ?>
+
+<div id="fixtures" class="section-heading">
+
+    <h2>Upcoming fixtures</h2>
+
+    <a class="btn" href="admininsertfixtures.php">
+        ＋ Add fixture
+    </a>
+
+</div>
+
+<div class="panel">
+
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Competition</th>
+                    <th>Gameweek</th>
+                    <th>Home</th>
+                    <th>Away</th>
+                    <th>Venue</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <?php if (mysqli_num_rows($fixtures) === 0): ?>
+
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            No fixtures available.
+                        </td>
+                    </tr>
+
+                <?php else: ?>
+
+                    <?php while ($row = mysqli_fetch_assoc($fixtures)): ?>
+
+                        <tr>
+
+                            <td><?= admin_e($row['Fid']) ?></td>
+                            <td><?= admin_e($row['Competition']) ?></td>
+                            <td><?= admin_e($row['Gameweek']) ?></td>
+                            <td><?= admin_e($row['Hometeam']) ?></td>
+                            <td><?= admin_e($row['Awayteam']) ?></td>
+                            <td><?= admin_e($row['Venue']) ?></td>
+                            <td><?= admin_e($row['Matchdate']) ?></td>
+                            <td><?= admin_e($row['Matchtime']) ?></td>
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <a
+                                        class="btn btn-small btn-secondary"
+                                        href="adminupdatefixture.php?Fid=<?= rawurlencode($row['Fid']) ?>"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        action="deletefixture.php"
+                                        method="POST"
+                                        onsubmit="return confirm('Delete this fixture?');"
+                                    >
+
+                                        <?= admin_csrf_field() ?>
+
+                                        <input
+                                            type="hidden"
+                                            name="Fid"
+                                            value="<?= admin_e($row['Fid']) ?>"
+                                        >
+
+                                        <button class="btn btn-small btn-danger" type="submit">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endwhile; ?>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
 
 
-    .home-team {
-      text-align: left;
-      color: #000;
-    }
+<div id="results" class="section-heading">
 
-    .away-team {
-      text-align: right;
-      color: #000;
-    }
+    <h2>Match results</h2>
 
-    footer {
-      text-align: center;
-      padding: 10px;
-      background-color: #000;
-      color: white;
-      margin-top: 60px;
-    }
-  </style>
-</head>
-<body>
+    <a class="btn" href="admininsertresults.php">
+        ＋ Add result
+    </a>
 
-  
-  <!-- Upcoming Fixtures -->
-  <div class="section">
-    <h2>📅 Upcoming Fixtures</h2>
-    <div class="card-container">
-      <?php
-          include 'dbconnect.php';
+</div>
 
-          $sql="select * from fixtures";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+<div class="panel">
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+    <div class="table-wrap">
 
-        ?>
-      <div class="fixture-card">
-        <div class="competition"><?php echo $row['Competition']?></div>
-        <div class="gameweek">Gameweek:<?php echo $row['Gameweek']?></div>
-        <div class="teams">
-          <div class="home-team"><?php echo $row['Hometeam']?></div>
-          <div class="away-team"><?php echo $row['Awayteam']?></div>
-        </div>
-        <div class="venue"><?php echo $row['Venue']?></div>
-        <div class="date"><?php echo $row['Matchdate']?></div>
-        <div>
-            <button><a href="deletefixture.php?Fid=<?php echo $row['Fid'];?>">Delete</a></button>
-            <button><a href="adminupdatefixture.php?Fid=<?php echo $row['Fid'];?>">Update</a></button>
-        </div>
-      </div>
+        <table>
 
-      <?php
-            }
-          }
-  ?>
-  <!-- Previous Results -->
-  <div class="section">
-    <h2>📊 Previous Results</h2>
-    <div class="card-container">
-      <?php
-          include 'dbconnect.php';
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Competition</th>
+                    <th>Gameweek</th>
+                    <th>Home</th>
+                    <th>Away</th>
+                    <th>Venue</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-          $sql="select * from results";
-          $result=mysqli_query($conn,$sql);
-          $num=mysqli_num_rows($result);
+            <tbody>
 
-          if($num>0){
-            while($row=mysqli_fetch_assoc($result)){
+                <?php if (mysqli_num_rows($results) === 0): ?>
 
-        ?>
-      <div class="fixture-card">
-        <div class="competition"><?php echo $row['Competition']?></div>
-        <div class="gameweek">Gameweek:<?php echo $row['Gameweek']?></div>
-        <div class="teams">
-          <div class="home-team"><?php echo $row['Hometeam']?></div>
-          <div class="away-team"><?php echo $row['Awayteam']?></div>
-        </div>
-        <div class="venue"><?php echo $row['Venue']?></div>
-        <div class="date"><?php echo $row['Matchdate']?></div>
-        <div>
-            <button><a href="deleteresult.php?Rid=<?php echo $row['Rid'];?>">Delete</a></button>
-            <button><a href="adminupdateresult.php?Rid=<?php echo $row['Rid'];?>">Update</a></button>
-        </div>
-      </div>
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            No result records available.
+                        </td>
+                    </tr>
 
-      <?php
-            }
-          }
-  ?>
-      
-</body>
-</html>
+                <?php else: ?>
+
+                    <?php while ($row = mysqli_fetch_assoc($results)): ?>
+
+                        <tr>
+
+                            <td><?= admin_e($row['Rid']) ?></td>
+                            <td><?= admin_e($row['Competition']) ?></td>
+                            <td><?= admin_e($row['Gameweek']) ?></td>
+                            <td><?= admin_e($row['Hometeam']) ?></td>
+                            <td><?= admin_e($row['Awayteam']) ?></td>
+                            <td><?= admin_e($row['Venue']) ?></td>
+                            <td><?= admin_e($row['Matchdate']) ?></td>
+                            <td><?= admin_e($row['Matchtime']) ?></td>
+
+                            <td>
+
+                                <div class="actions">
+
+                                    <a
+                                        class="btn btn-small btn-secondary"
+                                        href="adminupdateresult.php?Rid=<?= rawurlencode($row['Rid']) ?>"
+                                    >
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        action="deleteresult.php"
+                                        method="POST"
+                                        onsubmit="return confirm('Delete this result?');"
+                                    >
+
+                                        <?= admin_csrf_field() ?>
+
+                                        <input
+                                            type="hidden"
+                                            name="Rid"
+                                            value="<?= admin_e($row['Rid']) ?>"
+                                        >
+
+                                        <button class="btn btn-small btn-danger" type="submit">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endwhile; ?>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<?php admin_page_end(); ?>

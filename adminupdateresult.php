@@ -1,131 +1,160 @@
-<?php 
-    include 'dbconnect.php';
-    $Rid=$_GET['Rid'];
-    $sql="Select * from results where Rid='$Rid'";
-    $result=mysqli_query($conn,$sql);
-    $row=mysqli_fetch_array($result);
+
+<?php
+require_once 'admin_auth.php';
+admin_require_login();
+
+require_once 'dbconnect.php';
+require_once 'admin_layout.php';
+
+$id = trim($_GET['Rid'] ?? $_POST['Rid'] ?? '');
+
+if ($id === '') {
+    admin_redirect('adminviewthisseason.php#results');
+}
+
+$stmt = mysqli_prepare(
+    $conn,
+    'SELECT * FROM results WHERE Rid = ? LIMIT 1'
+);
+
+mysqli_stmt_bind_param($stmt, 's', $id);
+mysqli_stmt_execute($stmt);
+
+$result = mysqli_stmt_get_result($stmt);
+$row = $result ? mysqli_fetch_assoc($result) : null;
+
+mysqli_stmt_close($stmt);
+
+if (!$row) {
+    admin_redirect('adminviewthisseason.php?status=not-found#results');
+}
+
+$error = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    admin_verify_csrf();
+
+    $competition = trim($_POST['Competition'] ?? '');
+    $gameweek = trim($_POST['Gameweek'] ?? '');
+    $home = trim($_POST['Hometeam'] ?? '');
+    $away = trim($_POST['Awayteam'] ?? '');
+    $venue = trim($_POST['Venue'] ?? '');
+    $date = trim($_POST['Matchdate'] ?? '');
+    $time = trim($_POST['Matchtime'] ?? '');
+
+    if (
+        $competition === '' || $gameweek === '' ||
+        $home === '' || $away === '' || $venue === '' ||
+        $date === '' || $time === ''
+    ) {
+        $error = 'Please complete every field.';
+    } else {
+
+        $update = mysqli_prepare(
+            $conn,
+            'UPDATE results
+             SET Competition=?, Gameweek=?, Hometeam=?,
+                 Awayteam=?, Venue=?, Matchdate=?, Matchtime=?
+             WHERE Rid=?'
+        );
+
+        mysqli_stmt_bind_param(
+            $update,
+            'ssssssss',
+            $competition,
+            $gameweek,
+            $home,
+            $away,
+            $venue,
+            $date,
+            $time,
+            $id
+        );
+
+        if (mysqli_stmt_execute($update)) {
+
+            mysqli_stmt_close($update);
+
+            admin_redirect('adminviewthisseason.php?status=result-updated#results');
+        }
+
+        $error = 'Unable to update this result.';
+
+        mysqli_stmt_close($update);
+
+        $row = array_merge($row, $_POST);
+    }
+}
+
+admin_page_start('Edit result', 'fixtures');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Insert Player Details</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background-color: #f8f8f8;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-    }
 
-    .form-container {
-      background-color: white;
-      padding: 30px;
-      border-radius: 12px;
-      box-shadow: 0 0 12px rgba(0,0,0,0.2);
-      width: 100%;
-      max-width: 500px;
-      margin-left:50px;
-    }
+<div class="page-intro">
+    <p>Update the selected match record.</p>
+</div>
 
-    h2 {
-      text-align: center;
-      margin-bottom: 25px;
-      color: #b30000;
-    }
+<div class="panel">
 
-    label {
-      display: block;
-      margin-top: 15px;
-      font-weight: bold;
-    }
+    <h2>Result #<?= admin_e($id) ?></h2>
 
-    input[type="text"],
-    input[type="number"],input[type="date"],input[type="time"]{
-      width: 100%;
-      padding: 10px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 16px;
-    }
+    <?php if ($error): ?>
+        <div class="alert alert-error"><?= admin_e($error) ?></div>
+    <?php endif; ?>
 
-    button {
-      margin-top: 25px;
-      padding: 12px 20px;
-      background-color: #b30000;
-      color: white;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 16px;
-      width: 100%;
-    }
+    <form class="admin-form" method="POST">
 
-    button:hover {
-      background-color: #990000;
-    }
-  </style>
-</head>
-<body>
-  <div class="form-container">
-    <h2>Insert Match Details</h2>
-    <form action="" method="POST" enctype="multipart/form-data">
+        <?= admin_csrf_field() ?>
 
-      <label for="competition">Competition:</label>
-      <input type="text" id="competition" name="Competition" value="<?php echo $row['Competition'] ?>" required>
+        <input type="hidden" name="Rid" value="<?= admin_e($id) ?>">
 
-      <label for="gameweek">Gameweek:</label>
-      <input type="number" id="gameweek" name="Gameweek" value="<?php echo $row['Gameweek'] ?>" required>
+        <div class="form-field">
+            <label>Competition</label>
+            <input name="Competition" required value="<?= admin_e($row['Competition']) ?>">
+        </div>
 
-      <label for="Home">Home Team:</label>
-      <input type="text" id="hometeam" name="Hometeam" value="<?php echo $row['Hometeam'] ?>" required>
+        <div class="form-field">
+            <label>Gameweek</label>
+            <input name="Gameweek" type="number" min="1" required value="<?= admin_e($row['Gameweek']) ?>">
+        </div>
 
-      <label for="Away">Away Team:</label>
-      <input type="text" id="awayteam" name="Awayteam"value="<?php echo $row['Awayteam'] ?>" required>
+        <div class="form-field">
+            <label>Home team</label>
+            <input name="Hometeam" required value="<?= admin_e($row['Hometeam']) ?>">
+        </div>
 
-      <label for="venue">Venue:</label>
-      <input type="text" id="venue" name="Venue" value="<?php echo $row['Venue'] ?>" required>
+        <div class="form-field">
+            <label>Away team</label>
+            <input name="Awayteam" required value="<?= admin_e($row['Awayteam']) ?>">
+        </div>
 
-      <label for="date">Match Date:</label>
-      <input type="date" id="matchdate" name="Matchdate" value="<?php echo $row['Matchdate'] ?>">
+        <div class="form-field">
+            <label>Venue</label>
+            <input name="Venue" required value="<?= admin_e($row['Venue']) ?>">
+        </div>
 
-      <label for="time">Match Time:</label>
-      <input type="time" id="matchtime" name="Matchtime" value="<?php echo $row['Matchtime'] ?>">
+        <div class="form-field">
+            <label>Match date</label>
+            <input name="Matchdate" type="date" required value="<?= admin_e($row['Matchdate']) ?>">
+        </div>
 
-      <button type="submit" name="Submit">Submit</button>
+        <div class="form-field">
+            <label>Match time</label>
+            <input name="Matchtime" type="time" required value="<?= admin_e($row['Matchtime']) ?>">
+        </div>
+
+        <div class="form-actions">
+
+            <button class="btn" type="submit">Update result</button>
+
+            <a class="btn btn-secondary" href="adminviewthisseason.php#results">
+                Cancel
+            </a>
+
+        </div>
+
     </form>
-    <a href="adminviewthisseason.php"><button>View</button></a>
-  </div>
 
-  <?php
-    include 'dbconnect.php';
-    
-    if(isset($_POST['Submit'])){
-      $Competition=$_POST['Competition'];
-      $Gameweek=$_POST['Gameweek'];
-      $Hometeam=$_POST['Hometeam'];
-      $Awayteam=$_POST['Awayteam'];
-      $Venue=$_POST['Venue'];
-      $Matchdate=$_POST['Matchdate'];
-      $Matchtime=$_POST['Matchtime'];
-    
+</div>
 
-
-      $sql="Update results set Competition='$Competition',Gameweek='$Gameweek',Hometeam='$Hometeam',Awayteam='$Awayteam',Venue='$Venue',Matchdate='$Matchdate',Matchtime='$Matchtime' where Rid='$Rid'";
-      $result=mysqli_query($conn,$sql);
-      if($result){
-        echo "<script>alert('Records were inserted successfully')</script>";
-      }
-      else{
-      echo "<script>alert('Records were not inserted successfully')</script>";
-    }
-    }
-  ?>
-</body>
-</html>
+<?php admin_page_end(); ?>

@@ -12,6 +12,7 @@
     --text: #f5f5f5;
     --muted: #a5a5ad;
     --border: rgba(255, 255, 255, 0.09);
+    --hero-gradient: linear-gradient(90deg, #101014 10%, rgba(16,16,20,.94) 48%, rgba(16,16,20,.45)), linear-gradient(135deg, #4c100d, #17171d 65%);
 }
 
 * {
@@ -29,6 +30,12 @@ body {
     background: var(--background);
     color: var(--text);
     line-height: 1.6;
+    min-width: 320px;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
 }
 
 a {
@@ -45,11 +52,12 @@ a {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(16, 16, 20, 0.96);
+    background: rgba(16, 16, 20, 0.97);
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
     z-index: 1000;
+    backdrop-filter: blur(12px);
 }
 
 .brand {
@@ -70,14 +78,16 @@ a {
 }
 
 .nav-links a {
+    display: inline-block;
     color: var(--muted);
     font-size: 14px;
     font-weight: 600;
-    transition: 0.2s;
+    transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .nav-links a:hover {
-    color: white;
+    color: var(--red);
+    transform: translateY(-2px);
 }
 
 .nav-links .nav-highlight {
@@ -94,9 +104,7 @@ a {
     padding: 100px 7%;
     display: flex;
     align-items: center;
-    background:
-        linear-gradient(90deg, #101014 10%, rgba(16,16,20,.94) 48%, rgba(16,16,20,.45)),
-        linear-gradient(135deg, #4c100d, #17171d 65%);
+    background: var(--hero-gradient);
     border-bottom: 1px solid var(--border);
 }
 
@@ -338,9 +346,7 @@ a {
 
 .fixtures-hero {
     padding: 75px 7%;
-    background:
-        linear-gradient(90deg, #101014, rgba(16, 16, 20, 0.82)),
-        linear-gradient(135deg, #4c100d, #17171d);
+    background: var(--hero-gradient);
     border-bottom: 1px solid var(--border);
 }
 
@@ -552,9 +558,7 @@ a {
 
 .players-hero {
     padding: 75px 7%;
-    background:
-        linear-gradient(90deg, #101014, rgba(16,16,20,.82)),
-        linear-gradient(135deg, #4c100d, #17171d);
+    background: var(--hero-gradient);
     border-bottom: 1px solid var(--border);
 }
 
@@ -717,9 +721,7 @@ a {
 
 .comparison-hero {
     padding: 75px 7%;
-    background:
-        linear-gradient(90deg, #101014, rgba(16,16,20,.82)),
-        linear-gradient(135deg, #4c100d, #17171d);
+    background: var(--hero-gradient);
     border-bottom: 1px solid var(--border);
 }
 
@@ -964,3 +966,754 @@ a {
 }
 
 
+
+/* =========================================
+   ATHLETAKER - ABOUT PAGE
+========================================= */
+
+/* ABOUT HERO */
+
+.about-hero {
+    min-height: 420px;
+    padding: 90px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    background: var(--hero-gradient);
+    border-bottom: 1px solid var(--border);
+}
+
+
+.about-hero .hero-content {
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+}
+
+.about-hero h1 {
+    font-size: clamp(42px, 6vw, 68px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 22px;
+}
+
+.about-hero h1 span {
+    color: var(--red);
+}
+
+.about-hero p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.9;
+}
+
+
+/* ABOUT INTRODUCTION */
+
+.about-intro {
+    max-width: 1100px;
+    margin: 85px auto;
+    text-align: left;
+}
+
+.about-intro h2 {
+    font-size: 34px;
+    font-weight: 900;
+    margin-bottom: 20px;
+}
+
+.about-intro p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 2;
+}
+
+
+/* MISSION AND VISION */
+
+.purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-bottom: 90px;
+}
+
+.purpose-card {
+    position: relative;
+    overflow: hidden;
+    padding: 35px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: 0.25s ease;
+}
+
+.purpose-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--red);
+    background: var(--surface-light);
+}
+
+.purpose-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    background: rgba(218, 41, 28, 0.15);
+    border-radius: 9px;
+    font-size: 25px;
+    margin-bottom: 22px;
+}
+
+.purpose-card h2 {
+    font-size: 23px;
+    margin-bottom: 13px;
+}
+
+.purpose-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+
+/* FEATURES SECTION */
+
+.features-section {
+    margin-bottom: 90px;
+}
+
+.features-section .section-heading {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.features-section .section-heading h2 {
+    font-size: 34px;
+    margin-top: 10px;
+}
+
+.features-section .section-heading p {
+    color: var(--muted);
+    margin-top: 10px;
+}
+
+/* Feature cards use the global feature-card design,
+   with additional styling for the About page. */
+
+.features-section .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.features-section .feature-card {
+    min-height: 220px;
+}
+
+.features-section .feature-card .icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    background: rgba(218, 41, 28, 0.15);
+    border-radius: 8px;
+    font-size: 23px;
+    margin-bottom: 20px;
+    transition: 0.25s ease;
+}
+
+.features-section .feature-card:hover .icon {
+    background: var(--red);
+    transform: scale(1.08);
+}
+
+.features-section .feature-card h3 {
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.features-section .feature-card p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+
+/* CLOSING SECTION */
+
+.closing-section {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 65px 30px;
+    margin-bottom: 85px;
+    background:
+        linear-gradient(120deg, #35100e, #1b1b22);
+    border: 1px solid rgba(218, 41, 28, 0.3);
+    border-radius: 10px;
+}
+
+.closing-section h2 {
+    font-size: clamp(25px, 4vw, 38px);
+    font-weight: 900;
+    margin-bottom: 17px;
+}
+
+.closing-section p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+
+/* =========================================
+   ABOUT PAGE - RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 850px) {
+
+    .about-hero {
+        min-height: 380px;
+        padding: 75px 6%;
+    }
+
+    .about-intro {
+        margin: 65px auto;
+        text-align: left;
+    }
+
+    .purpose-grid {
+        gap: 18px;
+        margin-bottom: 70px;
+    }
+
+    .features-section .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .features-section {
+        margin-bottom: 70px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .about-hero {
+        min-height: 350px;
+        padding: 65px 6%;
+    }
+
+    .about-hero h1 {
+        font-size: 38px;
+    }
+
+    .about-hero p {
+        font-size: 14px;
+    }
+
+    .about-intro {
+        margin: 55px auto;
+        text-align: left;
+    }
+
+    .about-intro h2,
+    .features-section .section-heading h2 {
+        font-size: 28px;
+    }
+
+    .about-intro p {
+        font-size: 14px;
+    }
+
+    .purpose-grid {
+        grid-template-columns: 1fr;
+        margin-bottom: 60px;
+    }
+
+    .purpose-card {
+        padding: 28px;
+    }
+
+    .features-section .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .features-section .feature-card {
+        min-height: auto;
+    }
+
+    .closing-section {
+        padding: 45px 20px;
+        margin-bottom: 60px;
+    }
+
+}
+
+
+/* =================================
+   HISTORY HERO SECTION
+================================= */
+
+.history-hero {
+    min-height: 440px;
+    padding: 100px 7%;
+    display: flex;
+    align-items: center;
+    background: var(--hero-gradient);
+    border-bottom: 1px solid var(--border);
+}
+
+.history-hero .hero-content {
+    max-width: 760px;
+}
+
+.history-hero .hero-content h1 {
+    margin: 18px 0;
+    font-size: clamp(38px, 5vw, 64px);
+    line-height: 1.1;
+    font-weight: 900;
+    letter-spacing: -1.5px;
+}
+
+.history-hero .hero-content h1 span {
+    color: var(--red);
+}
+
+.history-hero .hero-content p {
+    max-width: 680px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+/* =================================
+   HISTORY INTRODUCTION
+================================= */
+
+.history-intro {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 75px 25px 45px;
+    text-align: center;
+}
+
+.history-intro h2,
+.milestones-heading h2 {
+    margin: 12px 0;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.history-intro p,
+.milestones-heading p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* =================================
+   TROPHY COLLECTION
+================================= */
+
+.container {
+    width: 86%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 25px 0 85px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.trophy {
+    min-height: 230px;
+    padding: 30px 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-align: center;
+    transition: 0.3s ease;
+}
+
+.trophy:hover {
+    transform: translateY(-6px);
+    background: var(--surface-light);
+    border-color: rgba(218, 41, 28, 0.55);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.trophy-icon {
+    margin-bottom: 12px;
+    font-size: 35px;
+}
+
+.trophy h2 {
+    min-height: 48px;
+    margin-bottom: 15px;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.trophy-count {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 9px;
+}
+
+.trophy-count strong {
+    color: var(--red);
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.trophy-count span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.trophy small {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* =================================
+   HISTORICAL MILESTONES
+================================= */
+
+.milestones {
+    padding: 80px 7%;
+    background: #151519;
+    border-top: 1px solid var(--border);
+}
+
+.milestones-heading {
+    max-width: 750px;
+    margin: 0 auto 55px;
+    text-align: center;
+}
+
+.timeline {
+    max-width: 850px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.timeline::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 19px;
+    width: 2px;
+    background: rgba(218, 41, 28, 0.45);
+}
+
+.timeline-item {
+    position: relative;
+    padding: 0 0 38px 65px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    width: 18px;
+    height: 18px;
+    background: var(--red);
+    border: 4px solid #151519;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--red);
+}
+
+.timeline-year {
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.timeline-item h3 {
+    margin: 5px 0 8px;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.timeline-item p {
+    max-width: 650px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+.footer {
+    padding: 25px 7%;
+    background: #0b0b0e;
+    border-top: 1px solid var(--border);
+    text-align: center;
+}
+
+.footer p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* =================================
+   RESPONSIVE DESIGN
+================================= */
+
+@media (max-width: 992px) {
+    .container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .navbar {
+        padding: 0 5%;
+    }
+
+    .nav-links {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        min-height: 76px;
+        height: auto;
+        padding: 18px 5%;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .nav-links {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px 20px;
+    }
+
+    .history-hero {
+        min-height: 380px;
+        padding: 75px 6%;
+    }
+
+    .history-hero .hero-content h1 {
+        font-size: 42px;
+    }
+
+    .history-intro {
+        padding: 60px 6% 35px;
+    }
+
+    .history-intro h2,
+    .milestones-heading h2 {
+        font-size: 27px;
+    }
+
+    .container {
+        width: 88%;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .trophy {
+        padding: 25px 15px;
+    }
+
+    .milestones {
+        padding: 65px 6%;
+    }
+}
+
+@media (max-width: 480px) {
+    .history-hero {
+        min-height: 350px;
+        padding: 65px 6%;
+    }
+
+    .history-hero .hero-content h1 {
+        font-size: 34px;
+    }
+
+    .history-hero .hero-content p {
+        font-size: 14px;
+    }
+
+    .container {
+        width: 90%;
+        grid-template-columns: 1fr;
+    }
+
+    .trophy {
+        min-height: 200px;
+    }
+
+    .timeline-item {
+        padding-left: 52px;
+    }
+
+    .timeline-item h3 {
+        font-size: 18px;
+    }
+}
+
+
+/* =========================================
+   ABOUT PAGE - FINAL LAYOUT CORRECTION
+========================================= */
+
+/* MAIN CONTENT */
+
+.about-main {
+    width: 86%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 0 25px;
+    display: block;
+}
+
+/* HERO */
+
+.about-hero {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.about-hero .hero-content {
+    width: 100%;
+    max-width: 760px;
+    margin: 0;
+}
+
+.about-hero p {
+    margin: 0;
+    text-align: left;
+}
+
+/* INTRODUCTION */
+
+.about-intro {
+    width: 100%;
+    max-width: 900px;
+    margin: 75px 0 55px;
+    text-align: left;
+}
+
+.about-intro h2 {
+    margin-bottom: 18px;
+}
+
+.about-intro p {
+    max-width: 850px;
+}
+
+/* MISSION AND VISION */
+
+.purpose-grid {
+    width: 100%;
+    margin: 0 0 85px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* FEATURES */
+
+.features-section {
+    width: 100%;
+    margin-bottom: 85px;
+}
+
+.features-section .section-heading {
+    text-align: left;
+}
+
+.features-section .feature-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* CLOSING */
+
+.closing-section {
+    width: 100%;
+    margin-bottom: 75px;
+}
+
+/* TABLET */
+
+@media (max-width: 850px) {
+
+    .about-main {
+        width: 88%;
+    }
+
+    .about-hero {
+        padding: 75px 6%;
+    }
+
+    .purpose-grid {
+        gap: 18px;
+        margin-bottom: 65px;
+    }
+
+    .features-section .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    .about-main {
+        width: 88%;
+    }
+
+    .about-hero {
+        min-height: 350px;
+        padding: 60px 6%;
+    }
+
+    .about-hero h1 {
+        font-size: 38px;
+    }
+
+    .about-intro {
+        margin: 50px 0;
+    }
+
+    .about-intro h2 {
+        font-size: 27px;
+    }
+
+    .purpose-grid {
+        grid-template-columns: 1fr;
+        margin-bottom: 55px;
+    }
+
+    .features-section {
+        margin-bottom: 55px;
+    }
+
+    .features-section .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .closing-section {
+        padding: 40px 20px;
+        margin-bottom: 55px;
+    }
+
+}

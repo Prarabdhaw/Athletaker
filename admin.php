@@ -1,131 +1,103 @@
+
 <?php
-    include 'dbconnect.php';
-    session_start();
+require_once 'admin_auth.php';
+admin_require_login();
 
-    $Profile = $_SESSION['Login'];
-    if($Profile==true){
+require_once 'dbconnect.php';
+require_once 'admin_layout.php';
 
+function admin_count(mysqli $conn, string $table): int
+{
+    $allowed = ['playerdetails', 'fixtures', 'results'];
+
+    if (!in_array($table, $allowed, true)) {
+        return 0;
     }
-    else{
-        header('Location:http://localhost/DBMS%20Project/adminregistration.php');
-    }
-    $sql = "SELECT * FROM admin WHERE name = '$Profile'";
-    $result = mysqli_query($conn, $sql);
-    $row = mysqli_fetch_array($result);
+
+    $result = mysqli_query(
+        $conn,
+        "SELECT COUNT(*) AS total FROM `$table`"
+    );
+
+    $row = $result ? mysqli_fetch_assoc($result) : ['total' => 0];
+
+    return (int)$row['total'];
+}
+
+$players = admin_count($conn, 'playerdetails');
+$fixtures = admin_count($conn, 'fixtures');
+$results = admin_count($conn, 'results');
+
+admin_page_start('Dashboard', 'dashboard');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color:#DCDCDC;
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            color: white;
-        }
 
-        .dashboard-container {
-            display: flex;
-            min-height: 100vh;
-        }
+<div class="page-intro">
+    <p>
+        Welcome back, <?= admin_e($_SESSION['Login']) ?>.
+        Manage your club data from one secure workspace.
+    </p>
+</div>
 
-        .sidebar {
-            width: 250px;
-            background: rgba(0, 0, 0, 0.85);
-            padding: 30px;
-            box-shadow: 2px 0 10px rgba(0,0,0,0.5);
-            gap:30px;
-            text-align:center;
-        }
+<div class="stats-grid">
 
-        .admin-photo {
-            width: 100%;
-            border-radius: 50%;
-            margin-bottom: 15px;
-        }
-
-        .sidebar h2 {
-            color: #ffcc00;
-            margin-bottom: 30px;
-            font-size:35px;
-        }
-
-        .sidebar ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .sidebar ul li {
-            margin: 40px 0;
-        }
-
-        .sidebar ul li a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            transition: color 0.3s;
-        }
-
-        .sidebar ul li a:hover {
-            color: #ffcc00;
-        }
-
-        .main-content {
-            flex-grow: 1;
-            padding: 40px;
-            backdrop-filter: blur(3px);
-        }
-
-        .main-content h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            color:black;
-        }
-
-        .main-content p {
-            font-size: 1.2rem;
-            max-width: 600px;
-            color:black;
-        }
-        #view{
-            color:black;
-            background-color:gold;
-            border:0px;
-            border-radius:6px;
-            font-size:20px;
-            cursor:pointer;
-            padding:10px;
-        }
-
-    </style>
-</head>
-<body>
-    <div class="dashboard-container">
-        <div class="sidebar">
-            <h2>Admin Panel</h2>
-            <ul>
-                <li><a href="admininsertplayerdata.php">Insert Player Details</a></li>
-                <li><a href="adminviewplayer.php">View Player Records</a></li>
-                <li><a href="admininsertfixtures.php">Insert Fixtures</a></li>
-                <li><a href="admininsertresults.php">Insert Results</a></li>
-                <li><a href="adminviewthisseason.php">View Team Details</a></li>
-                <li><a href="logout.php">Log Out</a></li> <br><br><br>
-                <li><a href="Home.html"><button type="submit" id="view">View Website</button></a></li>
-            </ul>
-        </div>
-
-        <div class="main-content">
-            <div class="welcome_box">
-                <h1>Welcome, Admin <br><?php echo($row['Name']); ?></h1>
-                <p>This dashboard helps you manage Manchester United's player information, match stats, and club data.</p>
-            </div>
-        </div>        
+    <div class="stat-card">
+        <small>Registered players</small>
+        <strong><?= $players ?></strong>
+        <div class="stat-note">Player records in database</div>
     </div>
-</body>
-</html>
+
+    <div class="stat-card">
+        <small>Upcoming fixtures</small>
+        <strong><?= $fixtures ?></strong>
+        <div class="stat-note">Fixture records in database</div>
+    </div>
+
+    <div class="stat-card">
+        <small>Match results</small>
+        <strong><?= $results ?></strong>
+        <div class="stat-note">Result records in database</div>
+    </div>
+
+</div>
+
+<div class="panel">
+
+    <h2>Quick actions</h2>
+
+    <div class="quick-grid">
+
+        <a class="quick-link" href="admininsertplayerdata.php">
+            <strong>＋ Add a player</strong>
+            <small>Create a new player record</small>
+        </a>
+
+        <a class="quick-link" href="adminviewplayer.php">
+            <strong>♟ Manage players</strong>
+            <small>View, edit or delete player details</small>
+        </a>
+
+        <a class="quick-link" href="admininsertfixtures.php">
+            <strong>＋ Add a fixture</strong>
+            <small>Schedule a match fixture</small>
+        </a>
+
+        <a class="quick-link" href="admininsertresults.php">
+            <strong>＋ Add a result</strong>
+            <small>Publish a match result record</small>
+        </a>
+
+        <a class="quick-link" href="adminviewthisseason.php">
+            <strong>◷ Fixtures & results</strong>
+            <small>Manage match information</small>
+        </a>
+
+        <a class="quick-link" href="index.php">
+            <strong>↗ View website</strong>
+            <small>Open the public Athletaker website</small>
+        </a>
+
+    </div>
+
+</div>
+
+<?php admin_page_end(); ?>

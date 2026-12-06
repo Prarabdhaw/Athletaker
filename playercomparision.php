@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <title>Player Comparison | Athletaker</title>
 
-    <link rel="stylesheet" href="/Athletaker/assets/css/style.css?v=6">
+    <link rel="stylesheet" href="assets/css/style.css?v=9">
 </head>
 
 <body>

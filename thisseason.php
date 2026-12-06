@@ -25,7 +25,7 @@ function displayValue($value) {
 
     <title>Fixtures & Results | Athletaker</title>
 
-    <link rel="stylesheet" href="/Athletaker/assets/css/style.css?v=4">
+    <link rel="stylesheet" href="assets/css/style.css?v=9">
 </head>
 
 <body>
